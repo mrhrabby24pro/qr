@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultra Modern QR Digital Card</title>
+<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.9.2/lib/qr-code-styling.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #0a0a0f;
+    color: #e2e8f0;
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(236, 72, 153, 0.12) 0%, transparent 50%);
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #a78bfa, #ec4899, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: #94a3b8;
+    font-size: 0.95rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: rgba(30, 30, 40, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 28px;
+  }
+
+  .card h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: #f1f5f9;
+  }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  input, textarea {
+    width: 100%;
+    background: rgba(15, 15, 25, 0.6);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: #e2e8f0;
+    font-size: 0.95rem;
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, textarea:focus {
+    border-color: #a78bfa;
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .file-input {
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .file-input input[type="file"] {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  .file-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    background: rgba(99, 102, 241, 0.15);
+    border: 1px dashed rgba(167, 139, 250, 0.4);
+    border-radius: 12px;
+    color: #c4b5fd;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #7c3aed, #db2777);
+    color: white;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 25px rgba(124, 58, 237, 0.35);
+  }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.06);
+    color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.1);
+    margin-top: 10px;
+  }
+
+  .preview-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  #qr-container {
+    background: white;
+    padding: 16px;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+
+  .digital-card {
+    width: 100%;
+    max-width: 340px;
+    background: linear-gradient(160deg, #1e1b4b, #312e81);
+    border-radius: 24px;
+    padding: 28px 24px;
+    text-align: center;
+    border: 1px solid rgba(167, 139, 250, 0.2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .digital-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(167,139,250,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #a78bfa;
+    margin: 0 auto 16px;
+    display: block;
+    background: #312e81;
+  }
+
+  .card-name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 4px;
+  }
+
+  .card-title {
+    color: #c4b5fd;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+  }
+
+  .card-bio {
+    color: #cbd5e1;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+
+  .links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .link-item {
+    background: rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    color: #e2e8f0;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .link-item:hover {
+    background: rgba(255,255,255,0.12);
+  }
+
+  .note {
+    margin-top: 20px;
+    font-size: 0.8rem;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ultra Modern QR Card</h1>
+      <p>তোমার সব তথ্য দিয়ে একটা সুন্দর ডিজিটাল কার্ড + QR বানাও</p>
+    </header>
+
+    <div class="grid">
+      <!-- Form -->
+      <div class="card">
+        <h2>তোমার তথ্য দাও</h2>
+
+        <label>নাম *</label>
+        <input type="text" id="name" placeholder="যেমন: Rahim Khan" value="">
+
+        <label>পদবি / Title</label>
+        <input type="text" id="title" placeholder="যেমন: Product Designer">
+
+        <label>বায়ো (ছোট করে)</label>
+        <textarea id="bio" placeholder="আমার সম্পর্কে দুই লাইন..."></textarea>
+
+        <div class="row">
+          <div>
+            <label>ফোন</label>
+            <input type="text" id="phone" placeholder="+880 1XXXXXXXXX">
+          </div>
+          <div>
+            <label>ইমেইল</label>
+            <input type="email" id="email" placeholder="you@email.com">
+          </div>
+        </div>
+
+        <label>ওয়েবসাইট</label>
+        <input type="url" id="website" placeholder="https://">
+
+        <div class="row">
+          <div>
+            <label>Instagram</label>
+            <input type="text" id="instagram" placeholder="@username">
+          </div>
+          <div>
+            <label>LinkedIn / 𝕏</label>
+            <input type="text" id="social" placeholder="username or full link">
+          </div>
+        </div>
+
+        <label>প্রোফাইল ছবি</label>
+        <div class="file-input">
+          <div class="file-label" id="fileLabel">
+            <span>📷 ছবি আপলোড করো</span>
+          </div>
+          <input type="file" id="image" accept="image/*">
+        </div>
+
+        <button class="btn btn-primary" onclick="generateCard()">QR + কার্ড বানাও</button>
+        <button class="btn btn-secondary" onclick="downloadCard()">কার্ড HTML ডাউনলোড করো</button>
+      </div>
+
+      <!-- Preview -->
+      <div class="card">
+        <h2>লাইভ প্রিভিউ</h2>
+        <div class="preview-area">
+          <div id="qr-container"></div>
+
+          <div class="digital-card" id="previewCard">
+            <img src="" alt="" class="avatar hidden" id="previewAvatar">
+            <div class="card-name" id="previewName">তোমার নাম</div>
+            <div class="card-title" id="previewTitle">Title</div>
+            <div class="card-bio" id="previewBio">বায়ো এখানে দেখা যাবে...</div>
+            <div class="links" id="previewLinks"></div>
+          </div>
+        </div>
+        <p class="note">
+          QR স্ক্যান করলেই এই কার্ডটা সরাসরি খুলবে।<br>
+          ছবি ছোট রাখলে QR ভালো স্ক্যান হবে।
+        </p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let uploadedImageBase64 = "";
+  let qrCode = null;
+
+  document.getElementById('image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      // Compress image a bit
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxSize = 180;
+        let w = img.width;
+        let h = img.height;
+        if (w > h) {
+          if (w > maxSize) { h *= maxSize / w; w = maxSize; }
+        } else {
+          if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        uploadedImageBase64 = canvas.toDataURL('image/jpeg', 0.7);
+        document.getElementById('fileLabel').innerHTML = '<span>✅ ছবি যোগ হয়েছে</span>';
+        updatePreview();
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function getData() {
+    return {
+      name: document.getElementById('name').value.trim() || "Your Name",
+      title: document.getElementById('title').value.trim(),
+      bio: document.getElementById('bio').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      website: document.getElementById('website').value.trim(),
+      instagram: document.getElementById('instagram').value.trim(),
+      social: document.getElementById('social').value.trim(),
+      image: uploadedImageBase64
+    };
+  }
+
+  function updatePreview() {
+    const d = getData();
+    document.getElementById('previewName').textContent = d.name;
+    document.getElementById('previewTitle').textContent = d.title || "";
+    document.getElementById('previewBio').textContent = d.bio || "";
+
+    const avatar = document.getElementById('previewAvatar');
+    if (d.image) {
+      avatar.src = d.image;
+      avatar.classList.remove('hidden');
+    } else {
+      avatar.classList.add('hidden');
+    }
+
+    let linksHtml = "";
+    if (d.phone) linksHtml += `<a class="link-item" href="tel:${d.phone}">📞 ${d.phone}</a>`;
+    if (d.email) linksHtml += `<a class="link-item" href="mailto:${d.email}">✉️ ${d.email}</a>`;
+    if (d.website) linksHtml += `<a class="link-item" href="${d.website}" target="_blank">🌐 Website</a>`;
+    if (d.instagram) {
+      const ig = d.instagram.startsWith("http") ? d.instagram : `https://instagram.com/${d.instagram.replace("@","")}`;
+      linksHtml += `<a class="link-item" href="${ig}" target="_blank">📸 Instagram</a>`;
+    }
+    if (d.social) {
+      linksHtml += `<a class="link-item" href="${d.social.startsWith("http") ? d.social : "https://" + d.social}" target="_blank">🔗 Social</a>`;
+    }
+    document.getElementById('previewLinks').innerHTML = linksHtml;
+  }
+
+  // Live update
+  ['name','title','bio','phone','email','website','instagram','social'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updatePreview);
+  });
+
+  function buildCardHTML(d) {
+    // Very compact HTML so it fits inside QR data URL
+    let html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${d.name}</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#0f0f17;color:#e2e8f0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:linear-gradient(160deg,#1e1b4b,#312e81);border-radius:24px;padding:32px 24px;max-width:360px;width:100%;text-align:center;border:1px solid rgba(167,139,250,.25)}
+.avatar{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #a78bfa;margin:0 auto 18px;display:block}
+.name{font-size:1.5rem;font-weight:700;margin-bottom:4px}
+.title{color:#c4b5fd;font-size:.95rem;margin-bottom:14px}
+.bio{color:#cbd5e1;font-size:.9rem;line-height:1.5;margin-bottom:22px}
+.links a{display:block;background:rgba(255,255,255,.08);border-radius:12px;padding:12px;margin:8px 0;color:#e2e8f0;text-decoration:none;font-size:.9rem}
+.links a:hover{background:rgba(255,255,255,.14)}</style></head><body><div class="card">`;
+
+    if (d.image) {
+      html += `<img class="avatar" src="${d.image}" alt="">`;
+    }
+    html += `<div class="name">${escapeHtml(d.name)}</div>`;
+    if (d.title) html += `<div class="title">${escapeHtml(d.title)}</div>`;
+    if (d.bio) html += `<div class="bio">${escapeHtml(d.bio)}</div>`;
+    html += `<div class="links">`;
+    if (d.phone) html += `<a href="tel:${d.phone}">📞 ${escapeHtml(d.phone)}</a>`;
+    if (d.email) html += `<a href="mailto:${d.email}">✉️ ${escapeHtml(d.email)}</a>`;
+    if (d.website) html += `<a href="${d.website}" target="_blank">🌐 Website</a>`;
+    if (d.instagram) {
+      const ig = d.instagram.startsWith("http") ? d.instagram : `https://instagram.com/${d.instagram.replace("@","")}`;
+      html += `<a href="${ig}" target="_blank">📸 Instagram</a>`;
+    }
+    if (d.social) {
+      const s = d.social.startsWith("http") ? d.social : "https://" + d.social;
+      html += `<a href="${s}" target="_blank">🔗 Social</a>`;
+    }
+    html += `</div></div></body></html>`;
+    return html;
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function generateCard() {
+    const d = getData();
+    updatePreview();
+
+    // Create data URL of the card
+    const cardHtml = buildCardHTML(d);
+    const dataUrl = "data:text/html;charset=utf-8," + encodeURIComponent(cardHtml);
+
+    // If data URL is too long for reliable QR, fallback to a simple text version
+    const useDataUrl = dataUrl.length < 2200;
+
+    const qrData = useDataUrl ? dataUrl : 
+      `BEGIN:VCARD\nVERSION:3.0\nFN:${d.name}\nTEL:${d.phone}\nEMAIL:${d.email}\nURL:${d.website}\nNOTE:${d.bio}\nEND:VCARD`;
+
+    // Create modern QR
+    if (qrCode) {
+      qrCode.update({ data: qrData });
+    } else {
+      qrCode = new QRCodeStyling({
+        width: 280,
+        height: 280,
+        type: "canvas",
+        data: qrData,
+        image: d.image || undefined,
+        dotsOptions: {
+          color: "#1e1b4b",
+          type: "rounded"
+        },
+        backgroundOptions: {
+          color: "#ffffff"
+        },
+        imageOptions: {
+          crossOrigin: "anonymous",
+          margin: 8,
+          imageSize: 0.3
+        },
+        cornersSquareOptions: {
+          type: "extra-rounded",
+          color: "#7c3aed"
+        },
+        cornersDotOptions: {
+          type: "dot",
+          color: "#db2777"
+        }
+      });
+      document.getElementById("qr-container").innerHTML = "";
+      qrCode.append(document.getElementById("qr-container"));
+    }
+
+    // Also offer download of pure card
+    window.lastCardHtml = cardHtml;
+  }
+
+  function downloadCard() {
+    const d = getData();
+    const html = buildCardHTML(d);
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (d.name.replace(/\s+/g,"_") || "my") + "_digital_card.html";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Initial
+  updatePreview();
+</script>
+</body>
+</html>
